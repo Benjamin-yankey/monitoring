@@ -1,6 +1,12 @@
 pipeline {
     agent any
 
+
+    tools {
+        nodejs 'nodejs-20' // Must match the name you configured in Tools
+    }
+
+
     parameters {
         string(name: 'EC2_HOST', description: 'Public IP of the app server EC2 instance (from Terraform output: app_server_public_ip)')
     }

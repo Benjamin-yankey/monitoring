@@ -28,6 +28,11 @@ sudo docker run --name jenkins-docker --rm --detach \
 sudo docker volume create jenkins-data || true
 sudo docker volume create jenkins-docker-certs || true
 
+# Stop and remove old Jenkins container if exists
+echo "Stopping old Jenkins container..."
+sudo docker stop jenkins || true
+sudo docker rm jenkins || true
+
 # Build custom Jenkins image with Docker CLI
 echo "Building custom Jenkins image with Docker CLI..."
 sudo docker build -t jenkins-with-docker - <<'EOF'

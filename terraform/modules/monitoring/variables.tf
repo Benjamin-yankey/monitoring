@@ -55,3 +55,9 @@ variable "resource_suffix" {
   type        = string
   default     = ""
 }
+
+variable "create_vpc_flow_logs_log_group" {
+  description = "Whether to create the VPC Flow Logs log group"
+  type        = bool
+  default     = true
+}

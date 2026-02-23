@@ -464,10 +464,11 @@ resource "aws_cloudwatch_metric_alarm" "app_cpu" {
 }
 
 resource "aws_flow_log" "vpc" {
+  count           = var.create_vpc_flow_logs_log_group ? 1 : 0
   vpc_id          = var.vpc_id
   traffic_type    = "ALL"
   iam_role_arn    = aws_iam_role.flow_logs.arn
-  log_destination = aws_cloudwatch_log_group.vpc_flow_logs.arn
+  log_destination = aws_cloudwatch_log_group.vpc_flow_logs[0].arn
 
   tags = {
     Name = "${var.project_name}-${var.environment}-vpc-flow-logs"
@@ -475,6 +476,7 @@ resource "aws_flow_log" "vpc" {
 }
 
 resource "aws_cloudwatch_log_group" "vpc_flow_logs" {
+  count             = var.create_vpc_flow_logs_log_group ? 1 : 0
   name              = "/aws/vpc/${var.project_name}-${var.environment}"
   retention_in_days = 90
 
@@ -513,10 +515,10 @@ resource "aws_iam_role_policy" "flow_logs" {
         "logs:DescribeLogGroups",
         "logs:DescribeLogStreams"
       ]
-      Resource = [
-        aws_cloudwatch_log_group.vpc_flow_logs.arn,
-        "${aws_cloudwatch_log_group.vpc_flow_logs.arn}:*"
-      ]
+      Resource = var.create_vpc_flow_logs_log_group ? [
+        aws_cloudwatch_log_group.vpc_flow_logs[0].arn,
+        "${aws_cloudwatch_log_group.vpc_flow_logs[0].arn}:*"
+      ] : ["*"]
     }]
   })
 }

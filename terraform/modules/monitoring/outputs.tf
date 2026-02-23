@@ -10,7 +10,7 @@ output "app_log_group" {
 
 output "vpc_flow_log_id" {
   description = "VPC Flow Log ID"
-  value       = aws_flow_log.vpc.id
+  value       = var.create_vpc_flow_logs_log_group ? aws_flow_log.vpc[0].id : null
 }
 
 output "prometheus_instance_id" {

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="18" failures="0" errors="0" time="0.319">
+  <testsuite name="App Tests" errors="0" failures="0" skipped="0" timestamp="2026-02-23T09:28:43" time="0.278" tests="18">
+    <testcase classname="App Tests GET / should return HTML page" name="App Tests GET / should return HTML page" time="0.009">
+    </testcase>
+    <testcase classname="App Tests GET /health should return healthy status" name="App Tests GET /health should return healthy status" time="0.002">
+    </testcase>
+    <testcase classname="App Tests GET /api/info should return app info" name="App Tests GET /api/info should return app info" time="0.001">
+    </testcase>
+    <testcase classname="App Tests GET /metrics should return prometheus metrics" name="App Tests GET /metrics should return prometheus metrics" time="0.001">
+    </testcase>
+    <testcase classname="App Tests GET /metrics should track request counts" name="App Tests GET /metrics should track request counts" time="0.002">
+    </testcase>
+    <testcase classname="App Tests GET /metrics should calculate error rate" name="App Tests GET /metrics should calculate error rate" time="0.002">
+    </testcase>
+    <testcase classname="App Tests Metrics middleware should track error responses" name="App Tests Metrics middleware should track error responses" time="0.001">
+    </testcase>
+    <testcase classname="App Tests GET /api/info should return deployment time" name="App Tests GET /api/info should return deployment time" time="0.001">
+    </testcase>
+    <testcase classname="App Tests Metrics should include version info" name="App Tests Metrics should include version info" time="0">
+    </testcase>
+    <testcase classname="App Tests Middleware should increment errorCount for 4xx responses" name="App Tests Middleware should increment errorCount for 4xx responses" time="0.001">
+    </testcase>
+    <testcase classname="App Tests Middleware should populate httpErrorsTotal map for error routes" name="App Tests Middleware should populate httpErrorsTotal map for error routes" time="0.001">
+    </testcase>
+    <testcase classname="App Tests /metrics uptime value should be a non-negative number" name="App Tests /metrics uptime value should be a non-negative number" time="0">
+    </testcase>
+    <testcase classname="App Tests /metrics error rate should be 0 when no errors have occurred on a fresh counter" name="App Tests /metrics error rate should be 0 when no errors have occurred on a fresh counter" time="0.001">
+    </testcase>
+    <testcase classname="App Tests /metrics should emit per-route http_requests_total after real requests" name="App Tests /metrics should emit per-route http_requests_total after real requests" time="0.004">
+    </testcase>
+    <testcase classname="App Tests /metrics Content-Type header should be text/plain with version 0.0.4" name="App Tests /metrics Content-Type header should be text/plain with version 0.0.4" time="0.001">
+    </testcase>
+    <testcase classname="App Tests /metrics should include app_errors_total counter" name="App Tests /metrics should include app_errors_total counter" time="0">
+    </testcase>
+    <testcase classname="App Tests /metrics should include HELP and TYPE comments for all core metrics" name="App Tests /metrics should include HELP and TYPE comments for all core metrics" time="0.001">
+    </testcase>
+    <testcase classname="App Tests /metrics average duration calculation uses correct divisor" name="App Tests /metrics average duration calculation uses correct divisor" time="0.001">
+    </testcase>
+  </testsuite>
+</testsuites>

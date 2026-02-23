@@ -34,9 +34,11 @@ sudo docker build -t jenkins-with-docker - <<'EOF'
 FROM jenkins/jenkins:2.541.2-jdk21
 USER root
 
-# Install Docker CLI and Git
+# Install Docker CLI, Git, and Node.js
 RUN apt-get update && \
     apt-get install -y docker.io git ca-certificates curl gnupg lsb-release && \
+    curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
+    apt-get install -y nodejs && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 

@@ -1,17 +1,40 @@
-version: '3.8'
+version: "3.8"
 
 services:
+  # Docker-in-Docker sidecar for Jenkins
+  jenkins-docker:
+    image: docker:dind
+    container_name: jenkins-docker
+    privileged: true
+    environment:
+      - DOCKER_TLS_CERTDIR=/certs
+    volumes:
+      - jenkins-docker-certs:/certs/client
+      - jenkins_home:/var/jenkins_home
+    networks:
+      monitoring:
+        aliases:
+          - docker
+    restart: unless-stopped
+
   jenkins:
-    image: jenkins/jenkins:lts
+    build:
+      context: .
+      dockerfile: Dockerfile.jenkins
     container_name: jenkins
     ports:
       - "8080:8080"
       - "50000:50000"
     volumes:
       - jenkins_home:/var/jenkins_home
-      - /var/run/docker.sock:/var/run/docker.sock
+      - jenkins-docker-certs:/certs/client:ro
     environment:
       - JAVA_OPTS=-Djenkins.install.runSetupWizard=false
+      - DOCKER_HOST=tcp://docker:2376
+      - DOCKER_CERT_PATH=/certs/client
+      - DOCKER_TLS_VERIFY=1
+    depends_on:
+      - jenkins-docker
     restart: unless-stopped
     networks:
       - monitoring
@@ -37,6 +60,7 @@ services:
 
 volumes:
   jenkins_home:
+  jenkins-docker-certs:
 
 networks:
   monitoring:

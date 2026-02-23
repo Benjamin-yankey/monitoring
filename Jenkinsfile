@@ -1,11 +1,9 @@
 pipeline {
     agent any
 
-
     tools {
         nodejs 'nodejs-20' // Must match the name you configured in Tools
     }
-
 
     parameters {
         string(name: 'EC2_HOST', description: 'Public IP of the app server EC2 instance (from Terraform output: app_server_public_ip)')
@@ -17,6 +15,8 @@ pipeline {
         REGISTRY = "docker.io"
         REGISTRY_CREDS = credentials('registry_creds')
         CONTAINER_NAME = "node-app"
+        // Ensure Docker CLI is on PATH (covers /usr/bin, /usr/local/bin, and common install locations)
+        PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${env.PATH}"
     }
     
     stages {
@@ -24,6 +24,18 @@ pipeline {
             steps {
                 echo 'Checking out code from repository...'
                 checkout scm
+            }
+        }
+        
+        stage('Verify Docker') {
+            steps {
+                echo 'Verifying Docker CLI is available...'
+                sh '''
+                    echo "PATH=$PATH"
+                    which docker || { echo "ERROR: docker not found on PATH"; exit 1; }
+                    docker version || echo "WARNING: Docker daemon not reachable, but CLI is installed"
+                    docker info || echo "WARNING: Cannot get Docker info - check Docker daemon connectivity"
+                '''
             }
         }
         
@@ -50,17 +62,25 @@ pipeline {
             }
         }
         
-        stage('Push Image') {
+        stage('Build & Push Image') {
             steps {
-                echo 'Pushing image to registry...'
+                echo 'Building and pushing image to registry...'
                 sh '''
                     echo $REGISTRY_CREDS_PSW | docker login -u $REGISTRY_CREDS_USR --password-stdin
-                    docker buildx build --platform linux/amd64,linux/arm64 \
+                    
+                    # Build the image locally first
+                    docker build \
                       --build-arg BUILD_DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ") \
                       --build-arg VERSION=${BUILD_NUMBER} \
+                      -t ${DOCKER_IMAGE}:${DOCKER_TAG} \
+                      -t ${DOCKER_IMAGE}:latest \
                       -t $REGISTRY_CREDS_USR/${DOCKER_IMAGE}:${DOCKER_TAG} \
                       -t $REGISTRY_CREDS_USR/${DOCKER_IMAGE}:latest \
-                      --push .
+                      .
+                    
+                    # Push to registry
+                    docker push $REGISTRY_CREDS_USR/${DOCKER_IMAGE}:${DOCKER_TAG}
+                    docker push $REGISTRY_CREDS_USR/${DOCKER_IMAGE}:latest
                 '''
             }
         }
@@ -75,7 +95,7 @@ pipeline {
                     try {
                         withCredentials([sshUserPrivateKey(credentialsId: 'ec2_ssh', keyFileVariable: 'SSH_KEY')]) {
                             sh '''
-                                ssh -i $SSH_KEY -o StrictHostKeyChecking=no ec2-user@${EC2_HOST} << EOF
+                                ssh -i $SSH_KEY -o StrictHostKeyChecking=no ec2-user@${EC2_HOST} << 'EOF'
                                     # Stop and remove old container
                                     docker stop ${CONTAINER_NAME} || true
                                     docker rm ${CONTAINER_NAME} || true
@@ -116,10 +136,14 @@ EOF
         always {
             echo 'Cleaning up local Docker images...'
             sh '''
-                docker rmi ${DOCKER_IMAGE}:${DOCKER_TAG} || true
-                docker rmi ${DOCKER_IMAGE}:latest || true
-                docker rmi $REGISTRY_CREDS_USR/${DOCKER_IMAGE}:${DOCKER_TAG} || true
-                docker rmi $REGISTRY_CREDS_USR/${DOCKER_IMAGE}:latest || true
+                if command -v docker >/dev/null 2>&1; then
+                    docker rmi ${DOCKER_IMAGE}:${DOCKER_TAG} || true
+                    docker rmi ${DOCKER_IMAGE}:latest || true
+                    docker rmi $REGISTRY_CREDS_USR/${DOCKER_IMAGE}:${DOCKER_TAG} || true
+                    docker rmi $REGISTRY_CREDS_USR/${DOCKER_IMAGE}:latest || true
+                else
+                    echo "Docker CLI not available - skipping image cleanup"
+                fi
             '''
         }
         success {

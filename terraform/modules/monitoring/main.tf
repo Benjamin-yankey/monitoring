@@ -175,7 +175,7 @@ resource "aws_guardduty_detector" "main" {
 }
 
 locals {
-  detector_id = length(data.aws_guardduty_detector.existing.id) > 0 ? data.aws_guardduty_detector.existing.id : aws_guardduty_detector.main[0].id
+  detector_id  = length(data.aws_guardduty_detector.existing.id) > 0 ? data.aws_guardduty_detector.existing.id : aws_guardduty_detector.main[0].id
   has_detector = length(data.aws_guardduty_detector.existing.id) > 0 || length(aws_guardduty_detector.main) > 0
 }
 
@@ -463,21 +463,21 @@ resource "aws_cloudwatch_metric_alarm" "app_cpu" {
   alarm_description = "Alert when App server CPU exceeds 80%"
 }
 
-resource "aws_flow_log" "vpc" {
+resource "aws_flow_log" "vpc_v2" {
   count           = var.create_vpc_flow_logs_log_group ? 1 : 0
   vpc_id          = var.vpc_id
   traffic_type    = "ALL"
-  iam_role_arn    = aws_iam_role.flow_logs.arn
+  iam_role_arn    = aws_iam_role.flow_logs_v2.arn
   log_destination = aws_cloudwatch_log_group.vpc_flow_logs[0].arn
 
   tags = {
-    Name = "${var.project_name}-${var.environment}-vpc-flow-logs"
+    Name = "${var.project_name}-${var.environment}-vpc-flow-logs-v2"
   }
 }
 
-resource "aws_cloudwatch_log_group" "vpc_flow_logs" {
+resource "aws_cloudwatch_log_group" "vpc_flow_logs_v2" {
   count             = var.create_vpc_flow_logs_log_group ? 1 : 0
-  name              = "/aws/vpc/${var.project_name}-${var.environment}"
+  name              = "/aws/vpc/${var.project_name}-${var.environment}-v2"
   retention_in_days = 90
 
   tags = {
@@ -485,8 +485,8 @@ resource "aws_cloudwatch_log_group" "vpc_flow_logs" {
   }
 }
 
-resource "aws_iam_role" "flow_logs" {
-  name = "${var.project_name}-${var.environment}-vpc-flow-logs-role"
+resource "aws_iam_role" "flow_logs_v2" {
+  name = "${var.project_name}-${var.environment}-vpc-flow-logs-role-v2"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"

@@ -1,5 +1,5 @@
-resource "aws_iam_role" "jenkins" {
-  name = "${var.project_name}-${var.environment}-jenkins-role"
+resource "aws_iam_role" "jenkins_v2" {
+  name = "${var.project_name}-${var.environment}-jenkins-role-v2"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -13,13 +13,13 @@ resource "aws_iam_role" "jenkins" {
   })
 
   tags = {
-    Name = "${var.project_name}-${var.environment}-jenkins-role"
+    Name = "${var.project_name}-${var.environment}-jenkins-role-v2"
   }
 }
 
-resource "aws_iam_role_policy" "jenkins_secrets" {
-  name = "${var.project_name}-${var.environment}-jenkins-secrets-policy"
-  role = aws_iam_role.jenkins.id
+resource "aws_iam_role_policy" "jenkins_secrets_v2" {
+  name = "${var.project_name}-${var.environment}-jenkins-secrets-policy-v2"
+  role = aws_iam_role.jenkins_v2.id
 
   policy = jsonencode({
     Version = "2012-10-17"
@@ -34,11 +34,11 @@ resource "aws_iam_role_policy" "jenkins_secrets" {
   })
 }
 
-resource "aws_iam_instance_profile" "jenkins" {
-  name = "${var.project_name}-${var.environment}-jenkins-profile"
-  role = aws_iam_role.jenkins.name
+resource "aws_iam_instance_profile" "jenkins_v2" {
+  name = "${var.project_name}-${var.environment}-jenkins-profile-v2"
+  role = aws_iam_role.jenkins_v2.name
 
   tags = {
-    Name = "${var.project_name}-${var.environment}-jenkins-profile"
+    Name = "${var.project_name}-${var.environment}-jenkins-profile-v2"
   }
 }
